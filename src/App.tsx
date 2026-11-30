@@ -8,12 +8,8 @@ import Category from './pages/Category';
 import Favorites from './pages/Favorites';
 import Search from './pages/Search';
 import Settings from './pages/Settings';
-import Premium from './pages/Premium';
-import PremiumGuard from './components/PremiumGuard';
 import Footer from './components/Footer';
 import { useLanguage } from './context/LanguageContext';
-import { useAuth } from './context/AuthContext';
-import { Navigate } from 'react-router-dom';
 
 function AnimatedRoutes() {
   const { language } = useLanguage();
@@ -26,9 +22,8 @@ function AnimatedRoutes() {
           <Routes location={location}>
             <Route path="/" element={<PageTransition><Home /></PageTransition>} />
             <Route path="/search" element={<PageTransition><Search /></PageTransition>} />
-            <Route path="/premium" element={<PageTransition><Premium /></PageTransition>} />
             
-            <Route path="/watch/:type/:id" element={<PageTransition><PremiumGuard><Watch /></PremiumGuard></PageTransition>} />
+            <Route path="/watch/:type/:id" element={<PageTransition><Watch /></PageTransition>} />
             
             <Route path="/category/:categoryName" element={<PageTransition><Category /></PageTransition>} />
             

@@ -6,6 +6,7 @@ import { fetchMovieDetails, fetchMovieVideos, fetchSimilarMovies, BACKDROP_BASE_
 import { addToFavorites, removeFromFavorites, getFavorites, addComment, getComments, saveWatchingProgress } from '@/services/firebaseService';
 import { saveProgress } from '@/utils/progress';
 import { useAuth } from '@/context/AuthContext';
+import { getSafeExternalUrl, getSafeImageUrl, serializeSafeJsonLd } from '@/utils/security';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import Navbar from '@/components/Navbar';
@@ -248,7 +249,7 @@ export default function Watch() {
       <script 
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeSafeJsonLd({
             "@context": "https://schema.org",
             "@type": "VideoObject",
             "name": movie.title || movie.name,
@@ -496,8 +497,12 @@ export default function Watch() {
                       className="flex space-x-4 p-6 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all"
                     >
                       <img 
-                        src={comment.userPhoto || `https://ui-avatars.com/api/?name=${comment.userName}&background=E50914&color=fff`}
+                        src={getSafeImageUrl(
+                          comment.userPhoto,
+                          `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.userName || 'U')}&background=E50914&color=fff`
+                        )}
                         alt={comment.userName}
+                        referrerPolicy="no-referrer"
                         className="h-12 w-12 rounded-full border-2 border-[#E50914]/20"
                       />
                       <div className="flex-1 space-y-2">
@@ -570,10 +575,10 @@ export default function Watch() {
                     <dd className="text-yellow-500 font-bold tracking-tight">${(movie.budget / 1000000).toFixed(1)}M</dd>
                   </div>
                 )}
-                {movie.homepage && (
+                {getSafeExternalUrl(movie.homepage) && (
                   <div className="pt-4">
                     <a 
-                      href={movie.homepage} 
+                      href={getSafeExternalUrl(movie.homepage)!} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="inline-block w-full py-3 px-4 rounded bg-white/5 text-center text-xs font-bold hover:bg-white/10 transition-colors border border-white/10"
@@ -584,8 +589,6 @@ export default function Watch() {
                 )}
               </dl>
             </div>
-
-            {/* Premium membership removed */}
           </div>
         </div>
 

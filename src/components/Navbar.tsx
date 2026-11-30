@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search as SearchIcon, Bell, ChevronDown, X, LogOut, User as UserIcon, Menu, Crown, Moon, Sun, Play } from 'lucide-react';
+import { Search as SearchIcon, Bell, ChevronDown, X, LogOut, User as UserIcon, Menu, Moon, Sun, Play } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { tmdb } from '@/services/tmdbService';
 import { Movie } from '@/types';
@@ -11,6 +11,7 @@ import { useNotifications } from '@/context/NotificationContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { ar } from 'date-fns/locale';
+import LionLogo from './LionLogo';
 
 interface Props {
   onSearch?: (results: Movie[] | null) => void;
@@ -109,25 +110,18 @@ export default function Navbar({ onSearch }: Props) {
           <Menu className="h-6 w-6" />
         </button>
 
-        <Link to="/" className="flex items-center gap-1 group">
-          <div className="relative flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:rotate-[-5deg]">
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#E50914] to-[#FF416C] blur-[10px] opacity-40 group-hover:opacity-80 transition-opacity duration-500 rounded-full"></div>
-            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="relative z-10 md:w-[42px] md:h-[42px]">
-              <path d="M 28 10 A 14 14 0 1 0 28 30" stroke="url(#c-grad)" strokeWidth="4.5" strokeLinecap="round" />
-              <path d="M 17 14 L 26 20 L 17 26 V 14 Z" fill="url(#c-grad)" />
-              <defs>
-                <linearGradient id="c-grad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#E50914"/>
-                  <stop offset="1" stopColor="#FF416C"/>
-                </linearGradient>
-              </defs>
-            </svg>
+        <Link to="/" className="flex items-center gap-2 group whitespace-nowrap shrink-0">
+          <div className="transition-transform duration-200 group-hover:scale-105">
+            <LionLogo className="w-9 h-9 md:w-[42px] md:h-[42px]" glow />
           </div>
-          <div className="flex flex-col justify-center ml-1 md:ml-2">
-            <span className="text-xl md:text-2xl lg:text-3xl font-black tracking-tighter text-white drop-shadow-md">
-              Cine<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E50914] to-[#FF416C]">Stream</span>
-            </span>
-          </div>
+          <span
+            className={cn(
+              'text-xl md:text-2xl lg:text-3xl font-black tracking-tighter drop-shadow-md transition-colors duration-200',
+              isScrolled ? 'text-[var(--text-primary)]' : 'text-white'
+            )}
+          >
+            Lion<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E50914] to-[#FF416C]">Stream</span>
+          </span>
         </Link>
         <ul className="hidden space-x-6 rtl:space-x-reverse text-sm font-medium md:flex items-center">
           <li className="cursor-pointer py-2 transition-all hover:text-[#E50914] hover:scale-105 active:scale-95 relative group">
@@ -228,13 +222,6 @@ export default function Navbar({ onSearch }: Props) {
                <span>{t('favorites')}</span>
              </Link>
              <div className="absolute -bottom-1 left-0 h-0.5 w-0 bg-[#E50914] transition-all group-hover:w-full shadow-[0_0_8px_rgba(229,9,20,0.6)]" />
-          </li>
-          
-          <li className="cursor-pointer py-2 transition-all hover:scale-105 active:scale-95">
-             <Link to="/premium" className="flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-yellow-500 to-amber-600 text-white rounded-full font-bold shadow-[0_0_10px_rgba(234,179,8,0.4)] hover:shadow-[0_0_15px_rgba(234,179,8,0.6)]">
-               <Crown className="w-4 h-4" />
-               <span>{language === 'en' ? 'Premium' : 'بريميوم'}</span>
-             </Link>
           </li>
         </ul>
       </div>
@@ -497,7 +484,16 @@ export default function Navbar({ onSearch }: Props) {
               className="fixed top-0 bottom-0 left-0 w-[280px] bg-[var(--bg-primary)] text-[var(--text-primary)] z-[70] shadow-2xl flex flex-col py-6 px-4 md:hidden border-r border-[var(--border-color)]"
             >
               <div className="flex items-center justify-between mb-8 border-b border-[var(--border-color)] pb-4">
-                <span className="text-xl font-bold text-[#E50914]">CineStream</span>
+                <Link
+                  to="/"
+                  onClick={() => setShowMobileMenu(false)}
+                  className="flex items-center gap-2.5 group whitespace-nowrap shrink-0"
+                >
+                  <LionLogo className="w-8 h-8" />
+                  <span className="text-xl font-black tracking-tighter text-[var(--text-primary)]">
+                    Lion<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E50914] to-[#FF416C]">Stream</span>
+                  </span>
+                </Link>
                 <button onClick={() => setShowMobileMenu(false)} className="p-1">
                   <X className="h-6 w-6" />
                 </button>

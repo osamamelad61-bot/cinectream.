@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Film, Zap, Search, Heart, User, Smartphone, Moon, Sparkles } from 'lucide-react';
+import { Film, Zap, Search, Heart, User, Smartphone, Moon, Sparkles, MessageSquareHeart } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import VisitorCount from './VisitorCount';
+import LionLogo from './LionLogo';
 
 export default function Footer() {
   const { language } = useLanguage();
@@ -68,16 +70,22 @@ export default function Footer() {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white flex items-center gap-3">
-                <span className="bg-gradient-to-r from-red-600 to-red-400 bg-clip-text text-transparent">CineStream</span>
-                <span className="text-sm font-medium px-2 py-0.5 rounded-full border border-red-500/30 text-red-400 bg-red-500/10">PREMIUM</span>
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight">
+                <Link to="/" className="inline-flex items-center gap-3.5 group whitespace-nowrap shrink-0">
+                  <div className="transition-transform duration-200 group-hover:scale-105">
+                    <LionLogo className="w-12 h-12 md:w-14 md:h-14" glow />
+                  </div>
+                  <span className="text-[var(--text-primary)]">
+                    Lion<span className="bg-gradient-to-r from-[#E50914] to-[#FF416C] bg-clip-text text-transparent">Stream</span>
+                  </span>
+                </Link>
               </h2>
               
               <div className="space-y-4 text-gray-400 leading-relaxed text-lg lg:max-w-md">
                 <p className="font-medium text-white/90">
                   {isAr 
-                    ? "CineStream ليس مجرد موقع أفلام... إنه عالم سينمائي متكامل تم بناؤه لعشاق الترفيه الحقيقيين."
-                    : "CineStream isn’t just a movie website… it’s a complete cinematic universe built for true entertainment lovers."
+                    ? "LionStream ليس مجرد موقع أفلام... إنه عالم سينمائي متكامل تم بناؤه لعشاق الترفيه الحقيقيين."
+                    : "LionStream isn’t just a movie website… it’s a complete cinematic universe built for true entertainment lovers."
                   }
                 </p>
                 <p>
@@ -105,7 +113,7 @@ export default function Footer() {
               className="grid gap-6"
             >
               <h3 className="text-xl font-semibold text-white/90 mb-2">
-                {isAr ? "لماذا CineStream؟" : "Why CineStream?"}
+                {isAr ? "لماذا LionStream؟" : "Why LionStream?"}
               </h3>
               
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
@@ -129,8 +137,8 @@ export default function Footer() {
                 className="mt-8 text-gray-500 italic text-sm border-t border-white/5 pt-8"
               >
                 {isAr
-                  ? "يجمع CineStream بين الوظائف القوية والجمالية المتميزة لإنشاء تجربة بث من الجيل التالي تبدو حديثة وغامرة ولا تُنسى."
-                  : "CineStream combines powerful functionality with a premium aesthetic to create a next-generation streaming experience that feels modern, immersive, and unforgettable."
+                  ? "يجمع LionStream بين الوظائف القوية والجمالية المتميزة لإنشاء تجربة بث من الجيل التالي تبدو حديثة وغامرة ولا تُنسى."
+                  : "LionStream combines powerful functionality with a premium aesthetic to create a next-generation streaming experience that feels modern, immersive, and unforgettable."
                 }
               </motion.p>
             </motion.div>
@@ -139,13 +147,20 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-gray-500">
-          <p>© {new Date().getFullYear()} CineStream. {isAr ? "جميع الحقوق محفوظة. تم التطوير بكل حب لعشاق السينما." : "All rights reserved. Built with passion for cinema lovers."}</p>
-          <div className="flex items-center gap-6">
+          <p>© {new Date().getFullYear()} LionStream. {isAr ? "جميع الحقوق محفوظة. تم التطوير بكل حب لعشاق السينما." : "All rights reserved. Built with passion for cinema lovers."}</p>
+          <div className="flex flex-wrap items-center justify-center gap-6">
             <VisitorCount />
-            <div className="flex items-center gap-4">
-              <a href="#" className="hover:text-white transition-colors">{isAr ? "الخصوصية" : "Privacy"}</a>
-              <a href="#" className="hover:text-white transition-colors">{isAr ? "الشروط" : "Terms"}</a>
-              <a href="#" className="hover:text-white transition-colors">{isAr ? "دعم" : "Support"}</a>
+            <div className="flex items-center gap-5">
+              <Link
+                to="/settings?tab=feedback"
+                className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#E50914] transition-colors whitespace-nowrap shrink-0"
+              >
+                <MessageSquareHeart className="w-4 h-4 text-[#E50914]" />
+                <span>{isAr ? "رأيك يهمنا" : "Your Opinion Matters"}</span>
+              </Link>
+              <Link to="/settings" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+                {isAr ? "الإعدادات" : "Settings"}
+              </Link>
             </div>
           </div>
         </div>

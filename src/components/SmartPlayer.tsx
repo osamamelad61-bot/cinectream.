@@ -108,8 +108,7 @@ export default function SmartPlayer({ tmdbId, imdbId, type, season, episode, onN
       const res = await axios.post('/api/stream/find-and-resolve', {
         title: movieTitle,
         tmdbId: tmdbId,
-        type: type,
-        userId: user?.uid
+        type: type
       });
       
       if (res.data.success && res.data.streamUrl) {

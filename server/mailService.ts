@@ -31,23 +31,24 @@ const getTransporter = () => {
 
 export const sendEmail = async (options: MailOptions) => {
   const transporter = getTransporter();
-  const from = process.env.SMTP_FROM || "notifications@movieapp.com";
+  const sanitizeHeader = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
+  const from = sanitizeHeader(process.env.SMTP_FROM || "notifications@lionstream.app");
+  const safeTo = sanitizeHeader(options.to);
+  const safeSubject = sanitizeHeader(options.subject).slice(0, 200);
 
   if (!transporter) {
-    console.log("--- MOCK EMAIL ---");
-    console.log(`From: ${from}`);
-    console.log(`To: ${options.to}`);
-    console.log(`Subject: ${options.subject}`);
-    console.log(`Body: ${options.text}`);
-    console.log("------------------");
+    console.log("--- EMAIL NOTIFICATION (SMTP NOT CONFIGURED) ---");
+    console.log(`To: ${safeTo}`);
+    console.log(`Subject: ${safeSubject}`);
+    console.log("------------------------------------------------");
     return { success: true, mock: true };
   }
 
   try {
     const info = await transporter.sendMail({
       from,
-      to: options.to,
-      subject: options.subject,
+      to: safeTo,
+      subject: safeSubject,
       text: options.text,
       html: options.html,
     });

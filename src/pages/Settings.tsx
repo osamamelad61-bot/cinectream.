@@ -1,25 +1,70 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Save, Key, ShieldCheck, User, Mail, Trash2, Camera, Globe, Calendar, FileText, AlertTriangle, Eye, EyeOff, Upload } from 'lucide-react';
+import {
+  Save,
+  Key,
+  ShieldCheck,
+  User,
+  Mail,
+  Trash2,
+  Camera,
+  Globe,
+  Calendar,
+  FileText,
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  Upload,
+  MessageSquareHeart,
+  Inbox,
+} from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import FeedbackSection from '@/components/FeedbackSection';
+import AdminFeedbackInbox from '@/components/AdminFeedbackInbox';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { getUserProfile, updateUserSettings, changeUserPassword, changeUserEmail, deleteUserAccount } from '@/services/firebaseService';
+import { compressAvatarImage, getSafeImageUrl, isAdminUser } from '@/utils/security';
 
 import { AVATAR_COLLECTIONS } from '@/data/avatars';
 
-type SettingsTab = 'profile' | 'security' | 'account';
+type SettingsTab = 'profile' | 'security' | 'feedback' | 'admin-feedback' | 'account';
 
 export default function Settings() {
-  const { user, profile, refreshProfile, logout } = useAuth();
+  const { user, profile, refreshProfile, loginWithGoogle, logout } = useAuth();
   const { t, language } = useLanguage();
   const { showFeedback } = useFeedback();
-  
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isAdmin = isAdminUser(user);
+
+  const resolveInitialTab = (): SettingsTab => {
+    const param = searchParams.get('tab');
+    if (param === 'feedback') return 'feedback';
+    if (param === 'admin-feedback' && isAdmin) return 'admin-feedback';
+    if (param === 'security') return 'security';
+    if (param === 'account') return 'account';
+    return 'profile';
+  };
+
+  const [activeTab, setActiveTab] = useState<SettingsTab>(resolveInitialTab);
   const [avatarCategory, setAvatarCategory] = useState<keyof typeof AVATAR_COLLECTIONS>('portraits');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const param = searchParams.get('tab');
+    if (param === 'feedback') {
+      setActiveTab('feedback');
+    } else if (param === 'admin-feedback' && isAdmin) {
+      setActiveTab('admin-feedback');
+    } else if (param === 'security') {
+      setActiveTab('security');
+    } else if (param === 'account') {
+      setActiveTab('account');
+    }
+  }, [searchParams, isAdmin]);
 
   // Profile State
   const [displayName, setDisplayName] = useState('');
@@ -178,56 +223,108 @@ export default function Settings() {
   };
 
   if (!user) {
+    const wantsFeedback = searchParams.get('tab') === 'feedback';
     return (
       <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
         <Navbar />
-        <div className="flex h-[70vh] items-center justify-center p-4">
-           <div className="text-center">
-              <User className="mx-auto h-16 w-16 text-gray-400 mb-4" />
-              <h2 className="text-2xl font-bold">{language === 'en' ? 'Please log in to access settings' : 'يرجى تسجيل الدخول للوصول إلى الإعدادات'}</h2>
-           </div>
+        <div className="flex h-[75vh] items-center justify-center p-4">
+          <div className="max-w-md w-full rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-8 text-center space-y-5">
+            {wantsFeedback ? (
+              <MessageSquareHeart className="mx-auto h-12 w-12 text-[#E50914]" />
+            ) : (
+              <User className="mx-auto h-12 w-12 text-gray-400" />
+            )}
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold">
+                {wantsFeedback
+                  ? language === 'en'
+                    ? 'Sign in to share your opinion'
+                    : 'سجّل الدخول لمشاركتنا رأيك'
+                  : language === 'en'
+                    ? 'Please log in to access settings'
+                    : 'يرجى تسجيل الدخول للوصول إلى الإعدادات'}
+              </h2>
+              <p className="text-sm text-gray-400 leading-relaxed">
+                {wantsFeedback
+                  ? language === 'en'
+                    ? 'Sign in with Google to submit missing movie requests, suggestions, bug reports, or reviews.'
+                    : 'تسجيل الدخول بحساب جوجل يحمي الموقع من الرسائل العشوائية ويتيح لك متابعة رد الإدارة على طلبك.'
+                  : language === 'en'
+                    ? 'Manage your profile, security settings, and feedback submissions.'
+                    : 'تحكم في ملفك الشخصي وإعدادات الأمان ومشاركاتك في الموقع.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={loginWithGoogle}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E50914] px-6 py-3 text-sm font-bold text-white hover:bg-[#c80812] transition-colors"
+            >
+              <span>{t('loginGoogle')}</span>
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
+    try {
+      const compressedDataUrl = await compressAvatarImage(file);
+      setPhotoURL(compressedDataUrl);
       showFeedback(
-        language === 'en' ? 'Please select an image file.' : 'يرجى اختيار ملف صورة.',
-        'warning'
-      );
-      return;
-    }
-
-    if (file.size > 1024 * 1024) {
-      showFeedback(
-        language === 'en' ? 'Image size must be less than 1MB.' : 'يجب أن يكون حجم الصورة أقل من 1 ميجابايت.',
-        'warning'
-      );
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setPhotoURL(base64);
-      showFeedback(
-        language === 'en' ? 'Image uploaded locally. Click "Update Profile" to save.' : 'تم رفع الصورة محلياً. اضغط "تحديث الملف" للحفظ.',
+        language === 'en'
+          ? 'Image prepared safely. Click "Update Profile" to save.'
+          : 'تم تجهيز الصورة بأمان. اضغط "تحديث الملف" للحفظ.',
         'info'
       );
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      if (err?.message === 'INVALID_IMAGE_TYPE') {
+        showFeedback(
+          language === 'en'
+            ? 'Please choose a PNG, JPG, or WebP image.'
+            : 'يرجى اختيار صورة بصيغة PNG أو JPG أو WebP فقط.',
+          'warning'
+        );
+      } else {
+        showFeedback(
+          language === 'en'
+            ? 'Image is too large or could not be processed.'
+            : 'حجم الصورة كبير جداً أو تعذر معالجتها.',
+          'warning'
+        );
+      }
+    } finally {
+      e.target.value = '';
+    }
   };
 
-  const tabs = [
+  const tabs: { id: SettingsTab; icon: any; label: string }[] = [
     { id: 'profile', icon: User, label: language === 'en' ? 'Profile' : 'الملف الشخصي' },
     { id: 'security', icon: ShieldCheck, label: language === 'en' ? 'Security' : 'الأمان' },
+    { id: 'feedback', icon: MessageSquareHeart, label: language === 'en' ? 'Your Opinion Matters' : 'رأيك يهمنا' },
+    ...(isAdmin
+      ? [
+          {
+            id: 'admin-feedback' as SettingsTab,
+            icon: Inbox,
+            label: language === 'en' ? 'Feedback Inbox (Admin)' : 'آراء المستخدمين (الإدارة)',
+          },
+        ]
+      : []),
     { id: 'account', icon: Trash2, label: language === 'en' ? 'Account' : 'الحساب' },
   ];
+
+  const handleTabChange = (tabId: SettingsTab) => {
+    setActiveTab(tabId);
+    if (tabId === 'profile') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ tab: tabId });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans">
@@ -251,15 +348,15 @@ export default function Settings() {
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as SettingsTab)}
+                  onClick={() => handleTabChange(tab.id)}
                   className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
                     activeTab === tab.id 
                     ? 'bg-[#E50914] text-white shadow-lg shadow-[#E50914]/20 scale-[1.02]' 
                     : 'text-gray-400 hover:bg-[var(--border-color)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <tab.icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
+                  <tab.icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -282,8 +379,9 @@ export default function Settings() {
                        <div className="relative group">
                           <div className="h-32 w-32 rounded-full border-4 border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden shadow-xl">
                              <img 
-                               src={photoURL || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y'} 
-                               alt="Profile" 
+                               src={getSafeImageUrl(photoURL, 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y')} 
+                               alt="Profile"
+                               referrerPolicy="no-referrer"
                                className="h-full w-full object-cover"
                              />
                           </div>
@@ -355,7 +453,7 @@ export default function Settings() {
                                 type="file" 
                                 ref={fileInputRef} 
                                 onChange={handleFileUpload} 
-                                accept="image/*" 
+                                accept="image/png,image/jpeg,image/webp" 
                                 className="hidden" 
                               />
                               <button
@@ -560,6 +658,10 @@ export default function Settings() {
                   </div>
                 )}
 
+                {activeTab === 'feedback' && <FeedbackSection />}
+
+                {activeTab === 'admin-feedback' && isAdmin && <AdminFeedbackInbox />}
+
                 {activeTab === 'account' && (
                   <div className="space-y-8">
                     <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-4 text-red-500">
@@ -600,7 +702,7 @@ export default function Settings() {
                                onClick={handleDeleteAccount}
                                className="flex-1 rounded-xl bg-white text-red-500 py-3 font-black text-sm uppercase tracking-tighter hover:bg-gray-100 transition-colors"
                              >
-                               {language === 'en' ? 'Yes, Delete My Data' : 'نعم، احذف بياناتي والاشتراك'}
+                               {language === 'en' ? 'Yes, Delete My Data' : 'نعم، احذف بياناتي وحسابي'}
                              </button>
                              <button
                                onClick={() => setShowDeleteConfirm(false)}

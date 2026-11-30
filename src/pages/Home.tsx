@@ -35,7 +35,7 @@ export default function Home() {
               <div className="space-y-10">
                 <MovieRow title={language === 'en' ? '🔥 Trending Now' : '🔥 المحتوى الرائج'} fetchUrl={requests.trending} onMovieClick={handleMovieClick} />
 
-                <MovieRow title={language === 'en' ? '💎 CineStream Originals' : '💎 أعمال CineStream الأصلية'} fetchUrl={requests.netflixOriginals} onMovieClick={handleMovieClick} />
+                <MovieRow title={language === 'en' ? '💎 LionStream Originals' : '💎 أعمال LionStream الأصلية'} fetchUrl={requests.netflixOriginals} onMovieClick={handleMovieClick} />
 
                 <MovieRow title={language === 'en' ? '✨ Newly Released' : '✨ أحدث الأفلام'} fetchUrl={requests.nowPlayingMovies} onMovieClick={handleMovieClick} />
 

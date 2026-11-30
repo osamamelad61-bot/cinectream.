@@ -5,64 +5,109 @@
       "description": "User's favorite movies and series",
       "type": "object",
       "properties": {
-        "userId": { "type": "string" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "itemId": { "type": "number" },
         "mediaType": { "type": "string", "enum": ["movie", "tv"] },
-        "title": { "type": "string" },
-        "posterPath": { "type": "string" },
+        "title": { "type": "string", "maxLength": 300 },
+        "posterPath": { "type": "string", "maxLength": 500 },
         "addedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "itemId", "mediaType"]
+      "required": ["userId", "itemId", "mediaType", "addedAt"]
     },
     "Comment": {
       "title": "Comment",
-      "description": "User comments and ratings for a movie",
+      "description": "User comments and ratings for a movie or series",
       "type": "object",
       "properties": {
         "itemId": { "type": "number" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "userPhoto": { "type": "string" },
-        "text": { "type": "string" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "userPhoto": { "type": "string", "maxLength": 2048 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
         "rating": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["itemId", "userId", "text", "rating"]
+      "required": ["itemId", "userId", "userName", "text", "rating", "createdAt"]
     },
     "User": {
       "title": "User Profile",
-      "description": "Extended user information including subscription and access",
+      "description": "Authenticated user profile and preferences",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "email": { "type": "string" },
-        "displayName": { "type": "string" },
-        "realDebridApiKey": { "type": "string" },
-        "subscriptionType": { "type": "string", "enum": ["none", "premium"] },
-        "plan": { "type": "string" },
-        "lastPaymentId": { "type": "string" },
-        "temporaryAccessUntil": { "type": "string", "format": "date-time" },
-        "timezone": { "type": "string" },
-        "country": { "type": "string" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 150000 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "birthDate": { "type": "string", "maxLength": 30 },
+        "country": { "type": "string", "maxLength": 100 },
+        "timezone": { "type": "string", "maxLength": 100 },
         "lastUpdated": { "type": "string", "format": "date-time" }
       },
-      "required": ["uid", "email"]
+      "required": ["uid", "email", "lastUpdated"]
     },
     "WatchingProgress": {
       "title": "Watching Progress",
-      "description": "Tracking user progress for movies and series",
+      "description": "Tracking user watching progress for movies and series",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
         "type": { "type": "string", "enum": ["movie", "tv"] },
-        "title": { "type": "string" },
-        "posterPath": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "posterPath": { "type": "string", "maxLength": 500 },
         "progress": { "type": "number" },
         "season": { "type": "number" },
         "episode": { "type": "number" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "type", "title", "progress"]
+      "required": ["id", "type", "title", "progress", "updatedAt"]
+    },
+    "Feedback": {
+      "title": "User Feedback",
+      "description": "User suggestions, missing content requests, bug reports, and site reviews",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "userEmail": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "userPhoto": { "type": "string", "maxLength": 2048 },
+        "category": {
+          "type": "string",
+          "enum": ["missing_content", "feature_request", "bug_report", "general_review"]
+        },
+        "rating": { "type": "number" },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "planned", "resolved"]
+        },
+        "adminReply": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "userName",
+        "userEmail",
+        "category",
+        "rating",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VisitorStats": {
+      "title": "Visitor Stats",
+      "description": "Global visitor counter document",
+      "type": "object",
+      "properties": {
+        "count": { "type": "number" }
+      },
+      "required": ["count"]
     }
   },
   "firestore": {
@@ -76,11 +121,19 @@
     },
     "users": {
       "schema": "User",
-      "description": "Collection of user profile and subscription status"
+      "description": "Collection of authenticated user profiles"
     },
     "users/{userId}/progress": {
       "schema": "WatchingProgress",
       "description": "Subcollection of watching progress per user"
+    },
+    "feedback": {
+      "schema": "Feedback",
+      "description": "Collection of user opinions, missing content requests, bug reports, and feature suggestions"
+    },
+    "visitor_stats": {
+      "schema": "VisitorStats",
+      "description": "Global site visitor count document"
     }
   }
 }

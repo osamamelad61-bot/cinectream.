@@ -29,7 +29,7 @@ const categoryMap: Record<string, { title: string; url: string }> = {
   'series-asian': { title: '⛩️ مسلسلات كورية وآسيوية', url: requests.asianSeries },
   'series-indian': { title: '🇮🇳 مسلسلات هندية', url: requests.indianSeries },
 
-  'originals': { title: '💎 أعمال CineStream الأصلية', url: requests.netflixOriginals },
+  'originals': { title: '💎 أعمال LionStream الأصلية', url: requests.netflixOriginals },
   'asian-movies': { title: '⛩️ أفلام آسيوية', url: requests.asianMovies },
   'korean-movies': { title: '🇰🇷 أفلام كورية', url: requests.koreanMovies },
   'japanese-movies': { title: '🇯🇵 أفلام يابانية', url: requests.japaneseMovies },
